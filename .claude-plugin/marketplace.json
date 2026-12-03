@@ -1,0 +1,13 @@
+{
+  "name": "relayx",
+  "owner": {
+    "name": "u2takey"
+  },
+  "plugins": [
+    {
+      "name": "relayx",
+      "source": "./skills/relayx",
+      "description": "Browser-native social API gateway for X (Twitter), LinkedIn, Xiaohongshu (RedNote), and Reddit."
+    }
+  ]
+}
