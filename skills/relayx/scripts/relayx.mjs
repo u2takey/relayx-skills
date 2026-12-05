@@ -56,6 +56,8 @@ const WRITE_ACTIONS = new Set([
   "unretweet",
   "bookmark",
   "unbookmark",
+  "follow",
+  "unfollow",
 ]);
 
 function maskKey(key) {
@@ -455,6 +457,8 @@ Commands:
   unrepost <id-or-url>       Undo repost / retweet (X & LinkedIn)
   bookmark <id-or-url>       Bookmark a post (X)
   unbookmark <id-or-url>     Remove a post from bookmarks (X)
+  follow <handle-or-id>      Follow a user (X; accepts @handle, profile URL, or numeric user_id)
+  unfollow <handle-or-id>    Unfollow a user (X)
   delete <id-or-url>         Delete post or comment
 
   task <task_id>             Inspect an offline queued task
@@ -710,6 +714,17 @@ async function main() {
       outputJson(
         await callAction(account, actionName, { post_id: postId }, actionOpts)
       );
+      return;
+    }
+
+    case "follow":
+    case "unfollow": {
+      const target = args[0];
+      if (!target) throw new Error(`Usage: ${command} <handle_or_user_id>`);
+      const payload = /^\d+$/.test(target)
+        ? { user_id: target }
+        : { handle: target.replace(/^@/, "") };
+      outputJson(await callAction(account, command, payload, actionOpts));
       return;
     }
 

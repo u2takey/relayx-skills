@@ -45,7 +45,8 @@ Platform aliases accepted by `-a / --account`: `twitter` -> `x`, `li` -> `linked
 - **`get_post`**: `post_id` (ID or `https://x.com/.../status/...` URL), `include_replies` (default `true`; `false` uses lightweight fetch), `ranking_mode` (`"Relevance"` | `"Recency"` | `"Likes"`), `cursor`. Returns `post`, `ancestors`, `thread`, `replies`, `next_cursor`.
 - **`get_user` / `get_user_posts`**: `handle` or `user_id`; `get_user_posts` supports `count`, `include_replies`, `cursor`.
 - **`get_mentions`**: `count`, `cursor`.
-- **`like` / `unlike` / `repost` (`retweet`) / `unrepost` (`unretweet`) / `delete_post`**: `post_id`.
+- **`like` / `unlike` / `repost` (`retweet`) / `unrepost` (`unretweet`) / `bookmark` / `unbookmark` / `delete_post`**: `post_id`.
+- **`follow` / `unfollow`**: `handle` (accepts `@handle`, `handle`, or profile URL) or numeric `user_id` (skips user lookup when numeric). `follow` returns `{ following, pending_follow, user_id, handle }` (protected accounts return `following: false, pending_follow: true`); `unfollow` returns `{ following: false, user_id, handle }`. Supports `--queue`.
 
 ### LinkedIn (`linkedin`)
 - **Write + `whoami` only** (read actions not yet enabled).
@@ -102,7 +103,7 @@ echo '{"count":10}' | node scripts/relayx.mjs action get_mentions - -a x
 ## 4. Offline Queue & Task Management
 
 By default, requests while Chrome is closed return `503 DEVICE_OFFLINE`.
-Pass `--queue` (`-q`) on write commands (`post`, `thread`, `delete`, `like`, `unlike`, `repost`, `unrepost`) to enqueue them (`202 Accepted` with `task_id`). Read actions never queue offline.
+Pass `--queue` (`-q`) on write commands (`post`, `thread`, `delete`, `like`, `unlike`, `repost`, `unrepost`, `bookmark`, `unbookmark`, `follow`, `unfollow`) to enqueue them (`202 Accepted` with `task_id`). Read actions never queue offline.
 
 ```bash
 node scripts/relayx.mjs post -a x -t "Queued update" --queue

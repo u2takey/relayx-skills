@@ -50,7 +50,7 @@ node scripts/relayx.mjs whoami --all
 
 ## 2. Safety & Execution Rules
 
-1. **Always confirm before writing**: Before executing `post`, `thread`, `delete`, `like`, `unlike`, `repost`, or `unrepost`, present a clear preview to the user — target account/platform, exact title/text, attached images, visibility/subreddit/reply target — and wait for explicit approval (unless the user explicitly instructed autonomous execution).
+1. **Always confirm before writing**: Before executing `post`, `thread`, `delete`, `like`, `unlike`, `repost`, `unrepost`, `bookmark`, `unbookmark`, `follow`, or `unfollow`, present a clear preview to the user — target account/platform, exact title/text, attached images, visibility/subreddit/reply or follow target — and wait for explicit approval (unless the user explicitly instructed autonomous execution).
 2. **Respect per-platform hard constraints** (see table below) before drafting or calling the API.
 3. **Never retry auth/challenge/circuit errors**: If the API returns `AUTH_EXPIRED`, `CHALLENGE_REQUIRED`, or `CIRCUIT_OPEN`, stop immediately and instruct the user to check Chrome / the RelayX extension popup.
 4. **Never re-submit Reddit `automod_filtered` posts**: Check `data.moderation_status` in Reddit `create_post` responses; if `"automod_filtered"`, wait for moderator approval instead of re-posting.
@@ -61,7 +61,7 @@ node scripts/relayx.mjs whoami --all
 
 | Platform (`-a`) | Read Actions | Post Media | Title / Body Limits | Thread Mode (`publish_thread`) | Key Specifics |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `x` | `search`, `get-post`, `user`, `user-posts`, `mentions`, `bookmarks`, `home` | 0–4 images/GIFs or 1 video (`MP4`/`MOV`/`WebM`) | Platform native | Reply chain (1–25 items) | Supports X search operators (`from:`, `min_faves:`, `lang:`), `bookmark`/`unbookmark`, and `tweet_video` chunked upload |
+| `x` | `search`, `get-post`, `user`, `user-posts`, `mentions`, `bookmarks`, `home` | 0–4 images/GIFs or 1 video (`MP4`/`MOV`/`WebM`) | Platform native | Reply chain (1–25 items) | Supports X search operators (`from:`, `min_faves:`, `lang:`), `bookmark`/`unbookmark`, `follow`/`unfollow`, and `tweet_video` chunked upload |
 | `linkedin` | Write + `whoami` only | 0–9 images | `text <= 3000` | Main post + comments (1–10 items) | `visibility`: `PUBLIC` / `CONNECTIONS`; `like --reaction` supports 6 types; keep links in 1st comment |
 | `xhs` | `search`, `get-post`, `user`, `user-posts`, `mentions` | **1–18 non-GIF images required** for top-level notes | `title <= 20`, `text <= 1000` | Main note + comments (1–5 items) | Top-level notes require >=1 non-GIF image; comment replies (`--reply-to`) are text-only; `visibility`: `PUBLIC` / `PRIVATE` |
 | `reddit` | `search`, `get-post`, `user`, `user-posts`, `mentions` | No native media upload | `title` 1–300 required; Markdown `text <= 40000` | Main post + comments (1–3 items) | Top-level posts require `--subreddit` (or `--visibility SELF`); optional `--flair`; no `repost` |
@@ -114,6 +114,8 @@ EOF
 # Engagement & cleanup
 node scripts/relayx.mjs like <post_id_or_url> -a linkedin --reaction PRAISE
 node scripts/relayx.mjs repost <post_id_or_url> -a x
+node scripts/relayx.mjs follow elonmusk -a x
+node scripts/relayx.mjs unfollow elonmusk -a x
 node scripts/relayx.mjs delete <post_id_or_url> -a x
 ```
 
